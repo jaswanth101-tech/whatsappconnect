@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  webhook-echo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: meta-webhook-echo:latest
+    container_name: meta-webhook-echo
+    ports:
+      - "8000:8000"
+    environment:
+      - META_API_SECRET=your_meta_app_secret_here
+      - META_WH_TOKEN=your_webhook_verify_token_here
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/message"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    networks:
+      - webhook-network
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+        reservations:
+          cpus: "0.25"
+          memory: 128M
+
+networks:
+  webhook-network:
+    driver: bridge

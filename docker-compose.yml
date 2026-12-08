@@ -1,0 +1,37 @@
+services:
+  webhook-echo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: meta-webhook-echo:latest
+    container_name: meta-webhook-echo
+    ports:
+      - "8000:8000"
+    environment:
+      - META_API_SECRET=${META_API_SECRET}
+      - META_WH_TOKEN=${META_WH_TOKEN}
+      # Override environment with .env file
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/message"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    networks:
+      - webhook-network
+    # Resource limits (optional, adjust based on your needs)
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+        reservations:
+          cpus: "0.25"
+          memory: 128M
+
+networks:
+  webhook-network:
+    driver: bridge

@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  webhook-echo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: meta-webhook-echo:latest
+    container_name: meta-webhook-echo-dev
+    ports:
+      - "8000:8000"
+    environment:
+      - META_API_SECRET=dev-secret-key
+      - META_WH_TOKEN=dev-verify-token
+    volumes:
+      # Mount source code for hot-reload development
+      - ./src:/app/src
+    restart: unless-stopped
+    # Override command for development with auto-reload
+    command: ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    networks:
+      - webhook-network
+
+networks:
+  webhook-network:
+    driver: bridge
